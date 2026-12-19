@@ -1,0 +1,42 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(HingeJoint2D))]
+public class Flipper : MonoBehaviour
+{
+    [SerializeField] private InputAction flipAction;
+    [SerializeField] private float restSpeed = 1000f;
+    [SerializeField] private float flipSpeed = -1000f;
+
+    private HingeJoint2D hinge;
+    private bool isPressed;
+
+    private void Awake()
+    {
+        hinge = GetComponent<HingeJoint2D>();
+    }
+
+    private void OnEnable()
+    {
+        flipAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        flipAction.Disable();
+    }
+
+    private void Update()
+    {
+        // Read input every frame
+        isPressed = flipAction.IsPressed();
+    }
+
+    private void FixedUpdate()
+    {
+        // motor is a struct: copy it, change it, then assign it back
+        JointMotor2D motor = hinge.motor;
+        motor.motorSpeed = isPressed ? flipSpeed : restSpeed;
+        hinge.motor = motor;
+    }
+}
