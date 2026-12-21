@@ -145,3 +145,4 @@ MonoBehaviour:
   kickForce: 8
   basePoints: 100
   maxMultiplier: 3
+  hitSound: {fileID: 8300000, guid: 2d90b20cb77c2b847ad1963ca949c51a, type: 3}

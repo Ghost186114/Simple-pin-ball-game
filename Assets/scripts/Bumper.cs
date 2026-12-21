@@ -5,6 +5,7 @@ public class Bumper : MonoBehaviour
     [SerializeField] private float kickForce = 8f;
     [SerializeField] private int basePoints = 100;
     [SerializeField] private int maxMultiplier = 3;
+    [SerializeField] private AudioClip hitSound;
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
@@ -25,5 +26,6 @@ public class Bumper : MonoBehaviour
 
         Debug.Log($"Bumper hit: {points} (x{multiplier})");
         ScoreEvents.AddPoints(points);
+        AudioManager.Play(hitSound);
     }
 }

@@ -7,9 +7,12 @@ public class Flipper : MonoBehaviour
     [SerializeField] private InputAction flipAction;
     [SerializeField] private float restSpeed = 1000f;
     [SerializeField] private float flipSpeed = -1000f;
+    [SerializeField] private AudioClip flipSound;
 
+    private bool wasPressed;
     private HingeJoint2D hinge;
     private bool isPressed;
+
 
     private void Awake()
     {
@@ -30,6 +33,12 @@ public class Flipper : MonoBehaviour
     {
         // Read input every frame
         isPressed = flipAction.IsPressed();
+
+        if (isPressed && !wasPressed)
+        {
+            AudioManager.Play(flipSound);
+        }
+        wasPressed = isPressed;
     }
 
     private void FixedUpdate()

@@ -8,6 +8,7 @@ public class Plunger : MonoBehaviour
     [SerializeField] private float maxForce = 26f;
     [SerializeField] private float chargeTime = 1f;
     [SerializeField, Range(0f, 0.2f)] private float variance = 0.05f;
+    [SerializeField] private AudioClip launchSound;
 
     private Rigidbody2D ballOnPlunger;
     private float charge;
@@ -37,6 +38,7 @@ public class Plunger : MonoBehaviour
                 float force = Mathf.Lerp(minForce, maxForce, charge);
                 force *= Random.Range(1f - variance, 1f + variance);
                 ballOnPlunger.AddForce(Vector2.up * force, ForceMode2D.Impulse);
+                AudioManager.Play(launchSound);
             }
 
             charge = 0f;

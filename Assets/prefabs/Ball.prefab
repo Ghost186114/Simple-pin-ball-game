@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7337061885110628909}
   - component: {fileID: 5899939790679430725}
   - component: {fileID: 995575799395563431}
+  - component: {fileID: 6994125476309348490}
   m_Layer: 7
   m_Name: Ball
   m_TagString: Ball
@@ -157,3 +158,21 @@ Rigidbody2D:
   m_SleepingMode: 0
   m_CollisionDetection: 1
   m_Constraints: 0
+--- !u!114 &6994125476309348490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 564934140176389555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ca452ec4a0af5d48a8d2c2eab96955e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ball
+  wallHitSound: {fileID: 8300000, guid: 5cdfabf0ebf667647b399a18e3e22068, type: 3}
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 256
+  minImpactSpeed: 0.5
+  maxImpactSpeed: 15
