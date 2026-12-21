@@ -34,7 +34,7 @@ public class Flipper : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // motor is a struct: copy it, change it, then assign it back
+        // Update the hinge motor speed based on whether the flipper is pressed or not
         JointMotor2D motor = hinge.motor;
         motor.motorSpeed = isPressed ? flipSpeed : restSpeed;
         hinge.motor = motor;

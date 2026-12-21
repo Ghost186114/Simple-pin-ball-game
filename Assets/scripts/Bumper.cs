@@ -15,11 +15,11 @@ public class Bumper : MonoBehaviour
 
         Rigidbody2D ballBody = collision.rigidbody;
 
-        // An arrow from the bumper's center to the ball, with a length of 1
+        // Calculate the direction from the bumper to the ball and apply an impulse force
         Vector2 direction = (ballBody.position - (Vector2)transform.position).normalized;
         ballBody.AddForce(direction * kickForce, ForceMode2D.Impulse);
 
-        // The maximum is excluded for whole numbers, so add 1 to include it
+        // Calculate points with a random multiplier
         int multiplier = Random.Range(1, maxMultiplier + 1);
         int points = basePoints * multiplier;
 
