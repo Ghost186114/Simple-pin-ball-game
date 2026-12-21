@@ -24,5 +24,6 @@ public class Bumper : MonoBehaviour
         int points = basePoints * multiplier;
 
         Debug.Log($"Bumper hit: {points} (x{multiplier})");
+        ScoreEvents.AddPoints(points);
     }
 }

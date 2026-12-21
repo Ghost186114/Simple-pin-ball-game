@@ -1,9 +1,15 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 // Keeps track of the player's lives and respawns the ball when it falls into the drain.
 public class GameManager : MonoBehaviour
 {
+    // Events for when the score, lives, or game over state changes. The int parameter represents the new value.
+    public static event Action<int> OnScoreChanged;
+    public static event Action<int> OnLivesChanged;
+    public static event Action<int> OnGameOver;
+
     [Header("References")]
     [Tooltip("The ball's Rigidbody2D.")]
     [SerializeField] private Rigidbody2D ball;
@@ -18,31 +24,49 @@ public class GameManager : MonoBehaviour
     [Tooltip("Seconds to wait before the ball reappears.")]
     [SerializeField] private float respawnDelay = 1f;
 
-    // Current lives Private so only the GameManager can change it.
+    // The player's current lives and score.
     private int lives;
+    private int score;
 
-    // Set up lives at the start of the game.
-    private void Start()
-    {
-        lives = startingLives;
-    }
-
-    // Start listening for the drain event when this object is enabled.
+    // Start listening to events when enabled, so we can respond to scoring and ball drains.
     private void OnEnable()
     {
         Drain.OnBallDrained += HandleBallDrained;
+        ScoreEvents.OnPointsScored += AddScore;
     }
 
-    // Stop listening when disabled, otherwise the event keeps a reference to a destroyed object and causes errors.
+    // Stop listening to events when disabled, so we don't respond to scoring and ball drains when the game is not active.
     private void OnDisable()
     {
         Drain.OnBallDrained -= HandleBallDrained;
+        ScoreEvents.OnPointsScored -= AddScore;
     }
 
-    // Runs every time the ball falls into the drain.
+    // Initialize the game state when the game starts.
+    private void Start()
+    {
+        lives = startingLives;
+        score = 0;
+
+        OnScoreChanged?.Invoke(score);
+        OnLivesChanged?.Invoke(lives);
+    }
+
+    // Adds points to the player's score and invokes the OnScoreChanged event.
+    private void AddScore(int points)
+    {
+        // If the player has no lives left, don't add points.
+        if (lives <= 0) return;
+
+        score += points;
+        OnScoreChanged?.Invoke(score);
+    }
+
+    // Handles the ball being drained by decrementing lives, invoking the OnLivesChanged event, and respawning the ball or ending the game if no lives remain.
     private void HandleBallDrained()
     {
         lives--;
+        OnLivesChanged?.Invoke(lives);
         Debug.Log($"Ball drained! Lives left: {lives}");
 
         if (lives > 0)
@@ -51,26 +75,27 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            // Switch the ball's physics off so it stays out of play.
+            // If the player has no lives left, disable physics on the ball and invoke the OnGameOver event.
             ball.simulated = false;
             Debug.Log("Game Over");
+            OnGameOver?.Invoke(score);
         }
     }
 
-    // waits then puts the ball back on the plunger.
+    // Coroutine to respawn the ball after a delay, resetting its position and velocity.
     private IEnumerator Respawn()
     {
-        // Physics off straight away so the ball can't trigger the drain twice.
+        // Disable physics on the ball so it doesn't interact with anything while waiting to respawn.
         ball.simulated = false;
 
         yield return new WaitForSeconds(respawnDelay);
 
-        // Move the ball to the spawn point and remove any leftover movement.
+        // Reset the ball's position and velocity to the spawn point.
         ball.transform.position = spawnPoint.position;
         ball.linearVelocity = Vector2.zero;
         ball.angularVelocity = 0f;
 
-        // Physics back on so it settles onto the plunger.
+        // Re-enable physics on the ball so it can interact with the game world again.
         ball.simulated = true;
     }
 }
