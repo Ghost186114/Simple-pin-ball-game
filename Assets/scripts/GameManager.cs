@@ -75,10 +75,11 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            // If the player has no lives left, disable physics on the ball and invoke the OnGameOver event.
+            // Disable physics on the ball so it doesn't interact with anything after the game is over.
             ball.simulated = false;
             Debug.Log("Game Over");
-            OnGameOver?.Invoke(score);
+            HighScore.TrySave(score); // Save the score if it's a new high score
+            OnGameOver?.Invoke(score); // Invoke the OnGameOver event with the final score
         }
     }
 
