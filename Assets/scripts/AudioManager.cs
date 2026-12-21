@@ -44,6 +44,17 @@ public class AudioManager : MonoBehaviour
             pool[i].playOnAwake = false;
             pool[i].outputAudioMixerGroup = sfxGroup;
         }
+
+
+    }
+
+    // Applies saved volume settings to the SFX group when the game starts. This ensures that the player's preferred volume level is respected across sessions.
+    private void Start()
+    {
+        if (sfxGroup != null)
+        {
+            VolumeSettings.ApplySaved(sfxGroup.audioMixer);
+        }
     }
 
     // Cleans up the singleton instance when this AudioManager is destroyed. If this instance is the current singleton, it sets the Instance to null.

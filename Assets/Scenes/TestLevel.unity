@@ -383,7 +383,7 @@ MonoBehaviour:
   livesText: {fileID: 1691198151}
   gameOverPanel: {fileID: 2123572453}
   finalScoreText: {fileID: 116736165}
-  highScoreText: {fileID: 0}
+  highScoreText: {fileID: 1368889198}
   mainMenuSceneName: MainMenu
 --- !u!1 &158183054
 GameObject:
