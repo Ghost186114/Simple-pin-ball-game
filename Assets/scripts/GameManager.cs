@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Keeps track of the player's lives and respawns the ball when it falls into the drain.
@@ -10,12 +11,18 @@ public class GameManager : MonoBehaviour
     public static event Action<int> OnLivesChanged;
     public static event Action<int> OnGameOver;
 
+    public static int BallsInPlay { get; private set; } = 1; // Tracks the number of balls currently in play. Starts at 1 since the game begins with one ball.]
+
+
     [Header("References")]
     [Tooltip("The ball's Rigidbody2D.")]
     [SerializeField] private Rigidbody2D ball;
 
     [Tooltip("Where the ball reappears, just above the plunger.")]
     [SerializeField] private Transform spawnPoint;
+
+    [Tooltip("Ball prefab used to spawn extra balls for multiball.")]
+    [SerializeField] private Rigidbody2D ballPrefab;
 
     [Header("Settings")]
     [Tooltip("How many balls the player gets.")]
@@ -28,11 +35,14 @@ public class GameManager : MonoBehaviour
     private int lives;
     private int score;
 
+    private readonly List<Rigidbody2D> balls = new List<Rigidbody2D>();
+
     // Start listening to events when enabled, so we can respond to scoring and ball drains.
     private void OnEnable()
     {
         Drain.OnBallDrained += HandleBallDrained;
         ScoreEvents.OnPointsScored += AddScore;
+        Saucer.OnMultiballRequested += SpawnExtraBall;
     }
 
     // Stop listening to events when disabled, so we don't respond to scoring and ball drains when the game is not active.
@@ -40,13 +50,21 @@ public class GameManager : MonoBehaviour
     {
         Drain.OnBallDrained -= HandleBallDrained;
         ScoreEvents.OnPointsScored -= AddScore;
+        Saucer.OnMultiballRequested -= SpawnExtraBall;
     }
 
     // Initialize the game state when the game starts.
     private void Start()
     {
+        //Make sure a new game never starts frozen.
+        Time.timeScale = 1f;
+
         lives = startingLives;
         score = 0;
+
+        balls.Clear();
+        balls.Add(ball); // Add the initial ball to the list of balls in play.
+        BallsInPlay = balls.Count;
 
         OnScoreChanged?.Invoke(score);
         OnLivesChanged?.Invoke(lives);
@@ -62,9 +80,36 @@ public class GameManager : MonoBehaviour
         OnScoreChanged?.Invoke(score);
     }
 
-    // Handles the ball being drained by decrementing lives, invoking the OnLivesChanged event, and respawning the ball or ending the game if no lives remain.
-    private void HandleBallDrained()
+    // Spawns an extra ball from the prefab and launches it for multiball.
+    private void SpawnExtraBall(Vector2 position, Vector2 impulse)
     {
+        Rigidbody2D extraBall = Instantiate(ballPrefab, position, Quaternion.identity);
+        extraBall.AddForce(impulse, ForceMode2D.Impulse);
+
+        balls.Add(extraBall);
+        BallsInPlay = balls.Count;
+        Debug.Log("Multiball!");
+    }
+
+    // Handles the ball being drained by decrementing lives, invoking the OnLivesChanged event, and respawning the ball or ending the game if no lives remain.
+    private void HandleBallDrained(Rigidbody2D drainedBall)
+    {
+        // During multiball, losing a ball costs no life, so just remove it.
+        if (balls.Count > 1)
+        {
+            balls.Remove(drainedBall);
+            BallsInPlay = balls.Count;
+
+            // If the main ball drained, another ball becomes the main ball.
+            if (drainedBall == ball)
+            {
+                ball = balls[0];
+            }
+
+            Destroy(drainedBall.gameObject);
+            return;
+        }
+
         lives--;
         OnLivesChanged?.Invoke(lives);
         Debug.Log($"Ball drained! Lives left: {lives}");

@@ -4,7 +4,7 @@ using UnityEngine;
 public class Drain : MonoBehaviour
 {
 
-    public static event Action OnBallDrained;
+    public static event Action<Rigidbody2D> OnBallDrained;
 
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -13,7 +13,7 @@ public class Drain : MonoBehaviour
         if (other.CompareTag("Ball"))
         {
 
-            OnBallDrained?.Invoke();
+            OnBallDrained?.Invoke(other.attachedRigidbody);
         }
     }
 }

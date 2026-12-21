@@ -101,7 +101,7 @@ public class AudioManager : MonoBehaviour
         source.Play();
     }
 
-    private void PlayDrainSound()
+    private void PlayDrainSound(Rigidbody2D drainedBall)
     {
         PlaySFX(drainSound);
     }
