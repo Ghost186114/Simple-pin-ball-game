@@ -31,6 +31,9 @@ public class Flipper : MonoBehaviour
 
     private void Update()
     {
+        // Ignore input while the game is paused.
+        if (PauseMenu.IsPaused) return;
+
         // Read input every frame
         isPressed = flipAction.IsPressed();
 

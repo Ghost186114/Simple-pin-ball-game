@@ -25,6 +25,10 @@ public class Plunger : MonoBehaviour
 
     private void Update()
     {
+        // Ignore input while the game is paused.
+        if (PauseMenu.IsPaused) return;
+
+
         if (launchAction.IsPressed())
         {
             // Fill from 0 to 1 over chargeTime seconds
